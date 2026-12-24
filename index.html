@@ -516,6 +516,16 @@ document.getElementById("shp").onclick=function(){
  if(!canFiles([f])){say("Condivisione file non supportata: usa \U0001F4BE Salva");return}
  navigator.share({files:[f],title:nm}).then(function(){if(txt)say("Inviato come .txt: si carica lo stesso con \U0001F4C2")}).catch(shareErr)};
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){});
+// iPhone/iOS: audio anche con tasto silenzioso e sblocco al primo tocco
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+var unl=false;
+function silentWav(){var n=8000,b=new ArrayBuffer(44+n),v=new DataView(b);function s(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))}
+ s(0,"RIFF");v.setUint32(4,36+n,true);s(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,"data");v.setUint32(40,n,true);
+ for(var i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}
+function unlock(){AC.resume();if(unl)return;unl=true;
+ try{var bf=AC.createBuffer(1,1,22050),sr=AC.createBufferSource();sr.buffer=bf;sr.connect(AC.destination);sr.start(0)}catch(e){}
+ if(!navigator.audioSession){try{var a=document.createElement("audio");a.src=silentWav();a.loop=true;a.setAttribute("playsinline","");a.play().catch(function(){})}catch(e){}}}
+["touchend","click"].forEach(function(ev){document.addEventListener(ev,unlock,{passive:true})});
 </script>
 </body>
 </html>
